@@ -1,2 +1,3 @@
 ui:
+  proxy: true
   dockerRegistryUrl: http://docker-registry:5000
