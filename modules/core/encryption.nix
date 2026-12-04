@@ -17,8 +17,6 @@ let
 in
 lib.mkIf enableEncryption {
 
-  boot.initrd.systemd.enable = true;
-
   # Initrd SSH is always enabled when encryption is on.
   # - unlock=ssh: primary unlock channel.
   # - unlock=tpm: fallback before TPM is enrolled (first boot after install)
