@@ -13,11 +13,15 @@ let
   markerFile = "/var/lib/local-path-provisioner-setup-done";
 
   # Pinned version + SHA256 verified at build time by Nix
-  lppVersion = "v0.0.30";
+  lppVersion = "v0.0.38";
   lppManifest = pkgs.fetchurl {
     url = "https://raw.githubusercontent.com/rancher/local-path-provisioner/${lppVersion}/deploy/local-path-storage.yaml";
-    sha256 = "fe682186b00400fe7e2b72bae16f63e47a56a6dcc677938c6642139ef670045e";
+    sha256 = "85003e103b1582ec3e745ed89b3f6d9f92b669c8cab5324b9016014200d23fe8";
   };
+
+  longhornCfg = config.cluster.storage.longhorn;
+  isDefaultClass = !(longhornCfg.enable && longhornCfg.defaultStorageClass);
+  configHash = builtins.hashString "sha256" "${lppVersion}-${lib.boolToString isDefaultClass}";
 in
 lib.mkIf (config.cluster.isBootstrap && config.cluster.kubernetes.engine == "kubeadm") ({
   systemd.services.local-path-provisioner-setup = {
@@ -43,7 +47,7 @@ lib.mkIf (config.cluster.isBootstrap && config.cluster.kubernetes.engine == "kub
       ExecStart = pkgs.writeShellScript "local-path-provisioner-setup" ''
         ${k8s.libShSource}
 
-        setup_preamble "${markerFile}" "Local Path Provisioner"
+        setup_preamble_hash "${markerFile}" "Local Path Provisioner" "${configHash}"
         wait_for_api
 
         echo "Installing Local Path Provisioner (${lppVersion})..."
@@ -56,14 +60,16 @@ lib.mkIf (config.cluster.isBootstrap && config.cluster.kubernetes.engine == "kub
         echo "Waiting for Local Path Provisioner to be ready..."
         wait_for_pod local-path-storage "app=local-path-provisioner"
 
-        echo "Setting local-path as default StorageClass..."
-        $KUBECTL patch storageclass local-path -p '{"metadata": {"annotations":{"storageclass.kubernetes.io/is-default-class":"true"}}}'
+        ${lib.optionalString isDefaultClass ''
+          echo "Setting local-path as default StorageClass..."
+          $KUBECTL patch storageclass local-path -p '{"metadata": {"annotations":{"storageclass.kubernetes.io/is-default-class":"true"}}}'
+        ''}
 
         print_success "Local Path Provisioner" \
-          "StorageClass: local-path (default)" \
+          "StorageClass: local-path${lib.optionalString isDefaultClass " (default)"}" \
           "Storage path: /opt/local-path-provisioner"
 
-        create_marker "${markerFile}"
+        create_marker "${markerFile}" "${configHash}"
       '';
     };
   };
