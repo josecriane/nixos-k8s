@@ -6,6 +6,7 @@
 }:
 
 let
+  chartVersion = "43.0.0";
   isAcme = config.cluster.certificates.provider == "acme";
   useMetalLB = config.cluster.kubernetes.loadBalancer == "metallb";
 
@@ -48,6 +49,7 @@ let
       url = "https://traefik.github.io/charts";
     };
     chart = "traefik/traefik";
+    version = chartVersion;
     timeout = "5m";
     valuesFile = if useMetalLB then ./values.yaml else ./values-servicelb.yaml;
     manifests = [ ./middlewares.yaml ];
@@ -58,6 +60,11 @@ let
       TRAEFIK_IP = config.cluster.traefikIP;
     };
     after = lbUnits;
+    preInstall = ''
+      echo "Applying Traefik CRDs..."
+      $HELM show crds traefik/traefik --version ${chartVersion} \
+        | $KUBECTL apply --server-side --force-conflicts -f -
+    '';
     postInstall = ''
       echo "Waiting for Traefik pod to be ready..."
       wait_for_pod traefik-system "app.kubernetes.io/name=traefik"
