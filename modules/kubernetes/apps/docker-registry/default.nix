@@ -69,7 +69,7 @@ let
       url = "https://helm.joxit.dev";
     };
     chart = "docker-registry-ui/docker-registry-ui";
-    version = "1.1.3";
+    version = "1.1.4";
     tier = "core";
     valuesFile = ./values-ui.yaml;
     ingresses = [

@@ -9,7 +9,7 @@
 
 let
   podCidr = config.cluster.kubernetes.podCidr;
-  calicoVersion = "v3.33.0";
+  calicoVersion = "v3.33.1";
 
   # Migration: the previous module was named "calico", this one is
   # "tigera-operator". Remove the stale marker so the service lifecycle

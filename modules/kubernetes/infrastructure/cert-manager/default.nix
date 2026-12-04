@@ -78,6 +78,7 @@ let
       url = "https://charts.jetstack.io";
     };
     chart = "jetstack/cert-manager";
+    version = "v1.21.3";
     timeout = "5m";
     valuesFile = ./values.yaml;
     postInstall = ''

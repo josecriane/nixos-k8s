@@ -21,6 +21,7 @@ let
       url = "https://charts.longhorn.io";
     };
     chart = "longhorn/longhorn";
+    version = "1.13.0";
     timeout = "15m";
     valuesFile = ./values.yaml;
     substitutions = {

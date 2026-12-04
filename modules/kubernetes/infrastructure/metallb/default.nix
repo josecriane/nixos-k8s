@@ -46,6 +46,7 @@ let
       url = "https://metallb.github.io/metallb";
     };
     chart = "metallb/metallb";
+    version = "0.16.2";
     timeout = "5m";
     values.frrk8s.enabled = false;
     manifests = [ ./config.yaml ];
