@@ -34,7 +34,7 @@
 #     clusterName    = "homelab";              # becomes the cluster label
 #     dropRegex      = "";                     # drop matching lines when set
 #     podAnnotations = { };                    # rolls the pods when a value changes
-#     chartVersion   = "1.12.1";
+#     chartVersion   = "1.16.0";
 #   };
 #
 # Optional Grafana Cloud integration (Prometheus remote_write):
@@ -258,6 +258,8 @@ let
     fi
   '';
 
+  kpsVersion = "94.4.2";
+
   kps = {
     prepare = preHelmKps;
     namespace = ns;
@@ -268,6 +270,12 @@ let
       url = "https://prometheus-community.github.io/helm-charts";
     };
     chart = "prometheus-community/kube-prometheus-stack";
+    version = kpsVersion;
+    preInstall = ''
+      echo "Applying Prometheus Operator CRDs..."
+      $HELM show crds prometheus-community/kube-prometheus-stack --version ${kpsVersion} \
+        | $KUBECTL apply --server-side --force-conflicts -f -
+    '';
     valuesFile = ./values-kps.yaml;
     values = lib.foldl' lib.recursiveUpdate { } [
       kpsCloudValues
@@ -302,6 +310,7 @@ let
       url = "https://grafana.github.io/helm-charts";
     };
     chart = "grafana/loki";
+    version = "7.7.0";
     valuesFile = ./values-loki.yaml;
     sets = lokiStorageSets;
     # Shared "monitoring" namespace hosts privileged workloads (node-exporter,

@@ -18,7 +18,7 @@ let
   existingSecret = cfg.existingSecret or null;
   clusterName = cfg.clusterName or "homelab";
   dropRegex = cfg.dropRegex or "";
-  chartVersion = cfg.chartVersion or "1.12.1";
+  chartVersion = cfg.chartVersion or "1.16.0";
   memRequest = cfg.memoryRequest or "128Mi";
   memLimit = cfg.memoryLimit or "512Mi";
   cpuRequest = cfg.cpuRequest or "50m";
