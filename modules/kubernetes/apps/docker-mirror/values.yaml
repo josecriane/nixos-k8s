@@ -6,3 +6,6 @@ updateStrategy:
 persistence:
   enabled: true
   size: 100Gi
+extraEnvVars:
+  - name: OTEL_TRACES_EXPORTER
+    value: none
