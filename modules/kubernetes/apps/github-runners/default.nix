@@ -112,6 +112,8 @@ let
     )
   );
 
+  arcVersion = "0.15.1";
+
   mirrorEnabled = config.cluster.services.docker-mirror;
   # Internal cluster DNS for the mirror (no external ingress)
   mirrorInternalHost = "docker-mirror-docker-registry.container-mirror.svc.cluster.local:5000";
@@ -138,13 +140,13 @@ let
   controller = {
     namespace = "arc-systems";
     chart = "oci://ghcr.io/actions/actions-runner-controller-charts/gha-runner-scale-set-controller";
-    version = "0.14.2";
+    version = arcVersion;
     tier = "apps";
     preInstall = ''
       echo "Applying ARC CRDs..."
       CRD_DIR=$(mktemp -d)
       $HELM pull oci://ghcr.io/actions/actions-runner-controller-charts/gha-runner-scale-set-controller \
-        --version 0.14.2 --untar --untardir "$CRD_DIR"
+        --version ${arcVersion} --untar --untardir "$CRD_DIR"
       $KUBECTL apply --server-side --force-conflicts -f "$CRD_DIR/gha-runner-scale-set-controller/crds/"
       rm -rf "$CRD_DIR"
     '';
@@ -153,7 +155,7 @@ let
   runnerSet = {
     namespace = "arc-runners";
     chart = "oci://ghcr.io/actions/actions-runner-controller-charts/gha-runner-scale-set";
-    version = "0.14.2";
+    version = arcVersion;
     tier = "extras";
     # Runners need privileged DinD (docker:24-dind sidecar).
     pssLevel = "privileged";
