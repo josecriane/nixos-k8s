@@ -55,7 +55,7 @@ let
       url = "https://twuni.github.io/docker-registry.helm";
     };
     chart = "docker-registry/docker-registry";
-    version = "2.2.3";
+    version = "3.0.0";
     tier = "core";
     valuesFile = ./values-registry.yaml;
     manifests = [ ./manifests.yaml ];
