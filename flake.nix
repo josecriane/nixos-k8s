@@ -88,8 +88,9 @@
 
       apps.${system} =
         let
-          mkScriptApp = name: path: {
+          mkScriptApp = name: description: path: {
             type = "app";
+            meta.description = description;
             program = toString (
               pkgs.writeShellScript "nixos-k8s-${name}" ''
                 export PROJECT_DIR="''${PROJECT_DIR:-$PWD}"
@@ -99,12 +100,20 @@
           };
         in
         {
-          install = mkScriptApp "install" "${self}/scripts/install.sh";
-          unlock = mkScriptApp "unlock" "${self}/scripts/unlock.sh";
-          enroll-tpm = mkScriptApp "enroll-tpm" "${self}/scripts/enroll-tpm.sh";
-          setup = mkScriptApp "setup" "${self}/scripts/setup.sh";
-          add-node = mkScriptApp "add-node" "${self}/scripts/add-node.sh";
-          sync-bootstrap-secrets = mkScriptApp "sync-bootstrap-secrets" "${self}/scripts/sync-bootstrap-secrets.sh";
+          install = mkScriptApp "install" "Install NixOS on a node" "${self}/scripts/install.sh";
+          unlock =
+            mkScriptApp "unlock" "Unlock the LUKS disk of a node over initrd SSH"
+              "${self}/scripts/unlock.sh";
+          enroll-tpm =
+            mkScriptApp "enroll-tpm" "Enroll the TPM to unlock the disk of a node"
+              "${self}/scripts/enroll-tpm.sh";
+          setup =
+            mkScriptApp "setup" "Create config.nix with an interactive wizard"
+              "${self}/scripts/setup.sh";
+          add-node = mkScriptApp "add-node" "Add a node to config.nix" "${self}/scripts/add-node.sh";
+          sync-bootstrap-secrets =
+            mkScriptApp "sync-bootstrap-secrets" "Copy the CA and API token of the bootstrap node to agenix"
+              "${self}/scripts/sync-bootstrap-secrets.sh";
         };
 
       checks.${system} =
