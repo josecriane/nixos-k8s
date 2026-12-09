@@ -62,6 +62,9 @@ let
     # TLS handled by the default TLSStore in traefik-system (see tls-secret.nix).
   };
 
+  uiChartVersion = "1.1.4";
+  uiName = "docker-registry-ui-docker-registry-ui-user-interface";
+
   ui = {
     namespace = "container-registry";
     repo = {
@@ -69,13 +72,23 @@ let
       url = "https://helm.joxit.dev";
     };
     chart = "docker-registry-ui/docker-registry-ui";
-    version = "1.1.4";
+    version = uiChartVersion;
     tier = "core";
     valuesFile = ./values-ui.yaml;
+    preInstall = ''
+      APP_VERSION=$($HELM show chart docker-registry-ui/docker-registry-ui --version ${uiChartVersion} \
+        | sed -n 's/^appVersion: *//p' | tr -d '"')
+      LIVE_VERSION=$($KUBECTL -n container-registry get deployment ${uiName} --ignore-not-found \
+        -o jsonpath='{.spec.selector.matchLabels.app\.kubernetes\.io/version}')
+      if [ -n "$APP_VERSION" ] && [ -n "$LIVE_VERSION" ] && [ "$LIVE_VERSION" != "$APP_VERSION" ]; then
+        echo "Deleting ${uiName}: its selector pins version $LIVE_VERSION, the chart has $APP_VERSION"
+        $KUBECTL -n container-registry delete deployment ${uiName}
+      fi
+    '';
     ingresses = [
       {
         host = "registry-ui";
-        service = "docker-registry-ui-docker-registry-ui-user-interface";
+        service = uiName;
         port = 80;
       }
     ];
