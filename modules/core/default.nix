@@ -49,6 +49,8 @@
   # Disable graphical interface
   services.xserver.enable = false;
 
+  systemd.services.systemd-vconsole-setup.serviceConfig.TimeoutStartSec = "30s";
+
   # Swap - disabled when using kubeadm (kubelet doesn't support swap by default)
   swapDevices = lib.mkIf (config.cluster.kubernetes.engine != "kubeadm") [
     {
