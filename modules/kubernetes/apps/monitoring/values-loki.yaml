@@ -1,6 +1,8 @@
 deploymentMode: SingleBinary
 loki:
   auth_enabled: false
+  extraMemberlistConfig:
+    abort_if_cluster_join_fails: false
   commonConfig:
     replication_factor: 1
   storage:

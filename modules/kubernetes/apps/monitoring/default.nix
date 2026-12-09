@@ -306,11 +306,11 @@ let
     tier = "core";
     timeout = "5m";
     repo = {
-      name = "grafana";
-      url = "https://grafana.github.io/helm-charts";
+      name = "grafana-community";
+      url = "https://grafana-community.github.io/helm-charts";
     };
-    chart = "grafana/loki";
-    version = "7.7.0";
+    chart = "grafana-community/loki";
+    version = "21.6.6";
     valuesFile = ./values-loki.yaml;
     sets = lokiStorageSets;
     # Shared "monitoring" namespace hosts privileged workloads (node-exporter,
