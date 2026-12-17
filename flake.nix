@@ -86,6 +86,12 @@
         else
           { };
 
+      packages.${system}.installer-iso =
+        (nixpkgs.lib.nixosSystem {
+          inherit system;
+          modules = [ "${self}/installer" ];
+        }).config.system.build.isoImage;
+
       apps.${system} =
         let
           mkScriptApp = name: description: path: {

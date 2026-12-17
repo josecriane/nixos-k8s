@@ -105,6 +105,7 @@ Copy the `Makefile` and `scripts/` from this repo into your private repo. Update
 - One or more machines (x86_64, UEFI boot) to form the cluster
 - [Nix](https://nixos.org/download/) with flakes enabled on your local machine
 - SSH access to the target machines
+- A USB stick with the installer ISO for each new machine (see [Installer ISO](#installer-iso))
 - An agenix identity key for encrypting secrets
 
 ## Commands
@@ -112,6 +113,7 @@ Copy the `Makefile` and `scripts/` from this repo into your private repo. Update
 ```
 make help                          Show all available targets
 make setup                         Run interactive setup wizard
+make iso                           Build the installer ISO
 make install NODE=x                Install NixOS on a node (FORMATS DISK)
 make deploy NODE=x                 Deploy config to a node
 make deploy-all                    Deploy to all nodes (servers first)
@@ -362,6 +364,8 @@ nixos-k8s/
   flake.nix                          Exports lib.mkCluster + standalone mode
   config.example.nix                 Configuration template
   Makefile                           All commands
+  installer/
+    default.nix                      Installer ISO (minimal NixOS, SSH login nixos/nixos)
   hosts/
     server1/                         Example host config
       default.nix                    Imports and system.stateVersion
@@ -454,6 +458,23 @@ nixos-k8s/
    ```
 
 The install script auto-detects hardware (CPU, disk, network driver) and generates `hardware-configuration.nix` if it doesn't exist.
+
+## Installer ISO
+
+`make iso` builds a minimal NixOS live ISO into `result-iso/iso/`. The ISO uses the nixpkgs revision that this flake pins. To build it from a consumer repository, run `nix build github:josecriane/nixos-k8s#installer-iso -o result-iso`.
+
+The live system starts `sshd` and accepts the login `nixos` with the password `nixos`. `make install` uses these credentials to copy your SSH key, so no console step is necessary after boot. The ISO only boots the machine. `nixos-anywhere` installs the closure of the flake, so the version of the ISO does not set the version of the installed system.
+
+Do not leave a machine on the live system longer than necessary. The password is public and the user `nixos` has sudo without a password.
+
+To write the ISO to a USB stick:
+
+```bash
+make iso
+sudo dd if=result-iso/iso/nixos-minimal-*.iso of=/dev/sdX bs=4M status=progress oflag=sync
+```
+
+If you copy the ISO to a Ventoy stick, run `sync` before you remove the stick. A partial copy boots but fails to mount `/nix/.ro-store`.
 
 ## Multi-node with kubeadm
 
